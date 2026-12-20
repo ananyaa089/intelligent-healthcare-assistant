@@ -1,5 +1,7 @@
 # Intelligent Healthcare Assistant
 
+[![CI](https://github.com/ananyaa089/intelligent-healthcare-assistant/actions/workflows/ci.yml/badge.svg)](https://github.com/ananyaa089/intelligent-healthcare-assistant/actions/workflows/ci.yml)
+
 A retrieval-augmented generation (RAG) system that answers medical questions by
 combining semantic search with LLM-based synthesis, built with safety guardrails
 appropriate for a medical domain.
