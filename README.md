@@ -39,7 +39,7 @@ React frontend (Vite)
    ▼
 FastAPI backend
    │
-   ├─► sentence-transformers (all-MiniLM-L6-v2) → embed query
+   ├─► fastembed (all-MiniLM-L6-v2) → embed query
    ├─► FAISS index search → top-k matches + similarity scores
    ├─► confidence check → fallback if below threshold
    └─► Groq (Llama 3.3 70B) → generate grounded answer
@@ -50,7 +50,7 @@ Response: { answer, sources, confidence, disclaimer }
 
 ## Tech stack
 
-- **Backend:** FastAPI, FAISS, sentence-transformers, Groq API
+- **Backend:** FastAPI, FAISS, fastembed (all-MiniLM-L6-v2 embeddings), Groq API
 - **Frontend:** React, Vite
 - **Deployment:** Docker, Render (backend), Vercel (frontend)
 

@@ -76,3 +76,10 @@ def test_every_response_has_a_disclaimer(client, monkeypatch, fake_results):
         monkeypatch.setattr(app_module, "generate_answer", lambda q, r: "ok")
         body = client.post("/ask", json={"query": "asthma"}).json()
         assert "not medical advice" in body["disclaimer"].lower()
+
+def test_llm_failure_is_reported(client, monkeypatch, fake_results):
+    patch_retrieve(monkeypatch, fake_results(0.85))
+    def broken(*a, **k):
+        raise RuntimeError("down")
+    monkeypatch.setattr(app_module, "generate_answer", broken)
+    assert client.post("/ask", json={"query": "asthma"}).json()["generated_by"] == "retrieval_fallback"

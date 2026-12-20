@@ -16,10 +16,10 @@ INDEX_DIR = "index_data"
 EMB_MODEL_NAME = "sentence-transformers/all-MiniLM-L6-v2"
 TOP_K = 5
 
-CONFIDENCE_THRESHOLD = float(os.getenv("CONFIDENCE_THRESHOLD", "0.45"))
+CONFIDENCE_THRESHOLD = float(os.getenv("CONFIDENCE_THRESHOLD", "0.50"))
 
 GROQ_API_KEY = os.getenv("GROQ_API_KEY")
-GROQ_MODEL = os.getenv("GROQ_MODEL", "llama-3.3-70b-versatile")
+GROQ_MODEL = os.getenv("GROQ_MODEL", "openai/gpt-oss-120b")
 
 ALLOWED_ORIGINS = os.getenv("ALLOWED_ORIGINS", "http://localhost:3000").split(",")
 
@@ -123,9 +123,13 @@ def generate_answer(query: str, results: list) -> str:
             {"role": "user", "content": user_prompt},
         ],
         temperature=0.2,
-        max_tokens=400,
+        max_completion_tokens=1500,              # reasoning tokens count, so leave room
+        extra_body={"reasoning_effort": "low"},
     )
-    return completion.choices[0].message.content.strip()
+    text = (completion.choices[0].message.content or "").strip()
+    if not text:
+        raise RuntimeError("Empty completion from Groq")   # caught in ask(), falls back to retrieval
+    return text
 
 
 FALLBACK_MESSAGE = (
@@ -162,14 +166,18 @@ def ask(req: QueryRequest):
             "top_score": top_score,
             "disclaimer": "This is general health information, not medical advice.",
         }
-
+    
+    generated_by = "llm"
     if groq_client is None:
         answer = results[0]["answer"]
+        generated_by = "retrieval_only"
+
     else:
         try:
             answer = generate_answer(req.query, results)
         except Exception as e:
             answer = results[0]["answer"]
+            generated_by = "retrieval_fallback"
             print(f"Generation failed, falling back to retrieval: {e}")
 
     return {
@@ -178,6 +186,7 @@ def ask(req: QueryRequest):
         "sources": results,
         "confidence": "high" if top_score >= 0.6 else "medium",
         "top_score": top_score,
+        "generated_by": generated_by,
         "disclaimer": "This is general health information, not medical advice. "
                        "Please consult a healthcare professional for personal medical concerns.",
     }
